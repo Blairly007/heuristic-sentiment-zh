@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Evaluate the Heuristic Learning classifier on dev or test split and measure inference speed."""
+"""Evaluate forced binary predictions on the dev split and measure inference speed.
+
+Held-out sets (test, cross-domain) can only be evaluated through scripts/eval_harness.py,
+which logs every access.
+"""
 
 from __future__ import annotations
 
@@ -15,12 +19,12 @@ def evaluate_split(split_path: Path) -> dict[str, object]:
     rows = [json.loads(line) for line in split_path.open(encoding="utf-8")]
     clf = SentimentClassifier()
     # Warm-up
-    clf.predict(rows[0]["text"])
+    clf.predict_binary(rows[0]["text"])
 
     tp = tn = fp = fn = 0
     t0 = time.perf_counter()
     for row in rows:
-        pred = clf.predict(row["text"])
+        pred = clf.predict_binary(row["text"])
         y = int(row["label"])
         if pred.label == 1 and y == 1:
             tp += 1
