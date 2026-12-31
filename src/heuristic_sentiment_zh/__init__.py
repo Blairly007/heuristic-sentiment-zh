@@ -8,7 +8,7 @@ from heuristic_sentiment_zh.classifier import (
     preprocess,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "Prediction",

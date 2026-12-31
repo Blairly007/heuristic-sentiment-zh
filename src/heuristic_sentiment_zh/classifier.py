@@ -11,6 +11,13 @@ import math
 import re
 from dataclasses import dataclass
 
+from heuristic_sentiment_zh.hand_rules import (
+    DEGREE_MILD,
+    DEGREE_STRONG,
+    DOUBLE_NEG,
+    NEG_WORDS_R3,
+    hand_weights,
+)
 from heuristic_sentiment_zh.rules_data import get_ngram_weights
 
 # Common Traditional -> Simplified character pairs observed in Chinese reviews
@@ -46,6 +53,7 @@ CONTRAST_HEADS = (
     "遗憾的是", "结果", "居然", "竟然", "却",
 )
 CONCESSIVE_HEADS = ("虽然", "尽管", "虽说", "固然", "本来以为", "原本以为")
+CONTRAST_HEADS_R3 = CONTRAST_HEADS + ("就是", "只是", "可惜")
 SUMMARY_HEADS = (
     "总的来说", "总体来说", "总体而言", "总之", "综上所述", "总体看", "总体上", "总而言之",
 )
@@ -91,6 +99,7 @@ class Prediction:
     confidence: float
     hits: tuple[RuleHit, ...]
     clauses_count: int
+    mode: str = "full"
 
     def to_dict(self, top_k: int | None = None) -> dict[str, object]:
         sorted_hits = sorted(self.hits, key=lambda h: abs(h.contribution), reverse=True)
@@ -102,6 +111,7 @@ class Prediction:
             "score": round(self.score, 4),
             "confidence": round(self.confidence, 4),
             "clauses_count": self.clauses_count,
+            "mode": self.mode,
             "hits": [
                 {
                     "term": h.term,
@@ -123,10 +133,96 @@ def preprocess(text: str) -> str:
 class SentimentClassifier:
     """Heuristic Learning Chinese review sentiment classifier."""
 
-    def __init__(self, weights: dict[str, float] | None = None) -> None:
-        self._weights = weights if weights is not None else get_ngram_weights()
+    def __init__(self, weights: dict[str, float] | None = None, mode: str = "full") -> None:
+        if mode not in ("full", "rules_only"):
+            raise ValueError(f"unknown mode: {mode!r} (expected 'full' or 'rules_only')")
+        self.mode = mode
+        if weights is not None:
+            self._weights = weights
+        elif mode == "rules_only":
+            self._weights = hand_weights()
+        else:
+            self._weights = get_ngram_weights()
+
+
+    def _predict_rules_only(self, text: str) -> Prediction:
+        """Round-3 hand-lexicon system: no count-mined table is consulted."""
+        norm = preprocess(text)
+        total = 0.0
+        hits: list[RuleHit] = []
+        clauses = [x.strip() for x in CLAUSE_SPLIT_RE.split(norm) if x.strip()]
+        terms = sorted(self._weights.items(), key=lambda kv: len(kv[0]), reverse=True)
+        after_contrast = False
+        for cl in clauses:
+            mult = 1.0
+            tags: list[str] = []
+            if any(cl.startswith(h) or h in cl[:6] for h in CONTRAST_HEADS_R3):
+                after_contrast = True
+                mult = 1.5
+                tags.append("转折加权")
+            elif after_contrast:
+                mult = 1.2
+                tags.append("转折后句")
+            if any(h in cl[:6] for h in CONCESSIVE_HEADS):
+                mult = 0.6
+                after_contrast = False
+                tags = ["让步降权"]
+            if any(h in cl[:8] for h in SUMMARY_HEADS):
+                mult = 1.6
+                tags.append("总结加权")
+
+            used = [False] * len(cl)
+            for term, base in terms:
+                start = 0
+                while True:
+                    idx = cl.find(term, start)
+                    if idx == -1:
+                        break
+                    end = idx + len(term)
+                    if not any(used[idx:end]):
+                        for k in range(idx, end):
+                            used[k] = True
+                        prefix = cl[max(0, idx - 6) : idx]
+                        deg = 1.0
+                        hit_tags = list(tags)
+                        if any(d in prefix[-3:] for d in DEGREE_STRONG):
+                            deg = 1.3
+                            hit_tags.append("程度加强")
+                        elif any(d in prefix[-3:] for d in DEGREE_MILD):
+                            deg = 0.75
+                            hit_tags.append("程度减弱")
+                        val = base * deg
+                        if not term.startswith(("不", "没", "无")):
+                            if any(dn in prefix for dn in DOUBLE_NEG):
+                                val = base * 1.15
+                                hit_tags.append("双重否定")
+                            elif any(
+                                prefix.endswith(nw) or nw in prefix[-4:] for nw in NEG_WORDS_R3
+                            ):
+                                val = -base * 1.15
+                                hit_tags.append("否定翻转")
+                        total += val * mult
+                        hits.append(
+                            RuleHit(term, base, val * mult, tuple(hit_tags))
+                        )
+                    start = idx + 1
+        if "？！" in text or "!?" in text or "???" in text or "？？？" in text:
+            total -= 0.8
+            hits.append(RuleHit("标点:？！/???", -0.8, -0.8, ("标点规则",)))
+        label = 1 if total >= 0.0 else 0
+        return Prediction(
+            label=label,
+            sentiment="正面" if label == 1 else "负面",
+            score=total,
+            confidence=1.0 / (1.0 + math.exp(-abs(total) / 4.0)),
+            hits=tuple(hits),
+            clauses_count=len(clauses),
+            mode="rules_only",
+        )
 
     def predict(self, text: str) -> Prediction:
+        if self.mode == "rules_only":
+            return self._predict_rules_only(text)
         norm = preprocess(text)
         clauses = [c.strip() for c in CLAUSE_SPLIT_RE.split(norm) if c.strip()]
         total = DECISION_BIAS
@@ -224,12 +320,15 @@ class SentimentClassifier:
         )
 
 
-_DEFAULT_CLASSIFIER: SentimentClassifier | None = None
+_DEFAULT_CLASSIFIERS: dict[str, SentimentClassifier] = {}
 
 
-def classify(text: str) -> Prediction:
-    """Classify a Chinese review using the default Heuristic Learning classifier."""
-    global _DEFAULT_CLASSIFIER
-    if _DEFAULT_CLASSIFIER is None:
-        _DEFAULT_CLASSIFIER = SentimentClassifier()
-    return _DEFAULT_CLASSIFIER.predict(text)
+def classify(text: str, mode: str = "full") -> Prediction:
+    """Classify a Chinese review.
+
+    mode="full": hand-written heuristic structure + count-mined n-gram log-odds table.
+    mode="rules_only": hand-written heuristic structure + hand lexicon only.
+    """
+    if mode not in _DEFAULT_CLASSIFIERS:
+        _DEFAULT_CLASSIFIERS[mode] = SentimentClassifier(mode=mode)
+    return _DEFAULT_CLASSIFIERS[mode].predict(text)

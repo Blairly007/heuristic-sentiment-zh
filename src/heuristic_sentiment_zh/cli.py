@@ -10,8 +10,8 @@ from pathlib import Path
 from heuristic_sentiment_zh.classifier import classify
 
 
-def format_prediction(text: str, top_k: int = 8) -> str:
-    pred = classify(text)
+def format_prediction(text: str, top_k: int = 8, mode: str = "full") -> str:
+    pred = classify(text, mode=mode)
     lines = [
         f"判断: {pred.sentiment} (label={pred.label}, score={pred.score:+.2f}, confidence={pred.confidence:.1%})",
     ]
@@ -34,6 +34,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("text", nargs="?", help="待判断的中文评论文本")
     parser.add_argument("--file", "-f", type=Path, help="从文本文件逐行读取评论并判断")
     parser.add_argument("--json", action="store_true", help="以 JSON 格式输出（含触发规则）")
+    parser.add_argument(
+        "--rules-only",
+        action="store_true",
+        help="只用手工启发式规则和手工词表，不使用从 train 计数学到的 n-gram 权重表",
+    )
     parser.add_argument("--top-k", type=int, default=8, help="展示贡献度最高的前 K 条规则（默认 8）")
     args = parser.parse_args(argv)
 
@@ -48,15 +53,16 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 1
 
+    mode = "rules_only" if args.rules_only else "full"
     if args.json:
-        results = [classify(t).to_dict(top_k=args.top_k) for t in texts]
+        results = [classify(t, mode=mode).to_dict(top_k=args.top_k) for t in texts]
         out = results[0] if len(results) == 1 and args.file is None else results
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         for idx, t in enumerate(texts):
             if len(texts) > 1:
                 print(f"[{idx + 1}] {t[:60]}")
-            print(format_prediction(t, top_k=args.top_k))
+            print(format_prediction(t, top_k=args.top_k, mode=mode))
             if idx + 1 < len(texts):
                 print()
     return 0
