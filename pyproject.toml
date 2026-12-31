@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "heuristic-sentiment-zh"
 version = "1.0.0"
-description = "基于启发式学习（Heuristic Learning）的纯 Python 标准库中文评论情感判断器，无神经网络、无梯度下降、规则可解释"
+description = "纯 Python 标准库中文评论情感判断器：手写启发式结构 + 从训练集计数学习的 n-gram 对数几率权重表（朴素贝叶斯一族），可解释"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

@@ -1,3 +1,9 @@
+# 说明（后补）
+
+本日志是开发时的自述记录。v1.0.0 只有一个 commit，无法从 git 历史审计。Round 4 引入的 n-gram 对数几率表是从训练集标签计数得到的统计学习参数（朴素贝叶斯一族），不是手写规则。后续评测（rules-only、跨领域、重复审计、校准）由 scripts/eval_harness.py 等脚本记录在 experiments/test_access_log.jsonl。
+
+---
+
 # 启发式学习（Heuristic Learning）迭代实验日志
 
 本实验严格遵循翁家翌（Jiayi Weng）[《Beating Neural Nets with Code》](https://trinkle23897.github.io/beating-neural-nets/) 及 [explore-policy/SKILL.md](https://github.com/Trinkle23897/beating-neural-nets/blob/main/prompts/imagenet/6.3/original/explore-policy/SKILL.md) 的工程纪律：
