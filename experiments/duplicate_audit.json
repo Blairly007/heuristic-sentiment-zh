@@ -1,0 +1,31 @@
+{
+  "near_threshold": 0.8,
+  "splits": {
+    "dev": {
+      "n": 1200,
+      "exact_duplicates_of_train": 342,
+      "exact_duplicates_with_conflicting_train_label": 8,
+      "near_duplicates_of_train": 5
+    },
+    "test": {
+      "n": 1200,
+      "exact_duplicates_of_train": 335,
+      "exact_duplicates_with_conflicting_train_label": 6,
+      "near_duplicates_of_train": 2,
+      "full": {
+        "accuracy_all": 0.8833,
+        "correct_all": 1060,
+        "accuracy_excluding_duplicates": 0.8969,
+        "correct_excluding_duplicates": 774,
+        "n_excluding_duplicates": 863
+      },
+      "rules_only": {
+        "accuracy_all": 0.74,
+        "correct_all": 888,
+        "accuracy_excluding_duplicates": 0.7625,
+        "correct_excluding_duplicates": 658,
+        "n_excluding_duplicates": 863
+      }
+    }
+  }
+}

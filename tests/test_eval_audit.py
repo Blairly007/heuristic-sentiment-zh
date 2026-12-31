@@ -18,6 +18,7 @@ ALLOWED = {
     Path("scripts/download_data.py"),
     Path("scripts/download_cross_domain.py"),
     Path("tests/test_eval_audit.py"),
+    Path("scripts/duplicate_audit.py"),  # logs its own test access
 }
 
 
