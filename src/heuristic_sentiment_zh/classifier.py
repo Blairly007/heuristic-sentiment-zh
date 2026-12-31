@@ -11,6 +11,7 @@ import math
 import re
 from dataclasses import dataclass
 
+from heuristic_sentiment_zh.calibration import legacy_prob_positive
 from heuristic_sentiment_zh.hand_rules import (
     DEGREE_MILD,
     DEGREE_STRONG,
@@ -101,6 +102,11 @@ class Prediction:
     clauses_count: int
     mode: str = "full"
 
+    @property
+    def prob_positive(self) -> float:
+        """Legacy uncalibrated mapping sigmoid(score / 4). Not a calibrated probability."""
+        return legacy_prob_positive(self.score)
+
     def to_dict(self, top_k: int | None = None) -> dict[str, object]:
         sorted_hits = sorted(self.hits, key=lambda h: abs(h.contribution), reverse=True)
         if top_k is not None:
@@ -109,7 +115,7 @@ class Prediction:
             "label": self.label,
             "sentiment": self.sentiment,
             "score": round(self.score, 4),
-            "confidence": round(self.confidence, 4),
+            "score_note": "score is a weighted rule sum (>=0 means positive); not a probability",
             "clauses_count": self.clauses_count,
             "mode": self.mode,
             "hits": [

@@ -13,7 +13,8 @@ from heuristic_sentiment_zh.classifier import classify
 def format_prediction(text: str, top_k: int = 8, mode: str = "full") -> str:
     pred = classify(text, mode=mode)
     lines = [
-        f"判断: {pred.sentiment} (label={pred.label}, score={pred.score:+.2f}, confidence={pred.confidence:.1%})",
+        f"判断: {pred.sentiment} (label={pred.label}, score={pred.score:+.2f})",
+        "说明: score 是规则加权总分，>=0 判正面；它不是概率，也没有做过概率校准。",
     ]
     sorted_hits = sorted(pred.hits, key=lambda h: abs(h.contribution), reverse=True)[:top_k]
     if sorted_hits:
