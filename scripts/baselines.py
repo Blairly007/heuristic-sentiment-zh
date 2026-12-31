@@ -30,7 +30,12 @@ def load_jsonl(path: Path) -> tuple[list[str], list[int]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument(
+        "--split",
+        choices=["dev"],
+        default="dev",
+        help="only dev is allowed here; held-out sets must go through scripts/eval_harness.py",
+    )
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent.parent

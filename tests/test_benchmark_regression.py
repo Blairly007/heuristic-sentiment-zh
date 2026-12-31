@@ -1,4 +1,8 @@
-"""Regression tests ensuring benchmark metrics match README & experiments/final_test_metrics.json."""
+"""Regression tests ensuring benchmark metrics match README and committed records.
+
+The held-out ChnSentiCorp test set is never read here: its recorded result is checked
+against experiments/final_test_metrics.json and the harness log. Only dev is re-run live.
+"""
 
 from __future__ import annotations
 
@@ -31,18 +35,12 @@ def test_recorded_metrics_match_readme() -> None:
 
 
 @pytest.mark.skipif(
-    not (ROOT / "data" / "dev.jsonl").exists() or not (ROOT / "data" / "test.jsonl").exists(),
+    not (ROOT / "data" / "dev.jsonl").exists(),
     reason="ChnSentiCorp dataset not downloaded locally (run scripts/download_data.py)",
 )
-def test_live_dataset_benchmark_regression() -> None:
+def test_live_dev_benchmark_regression() -> None:
     clf = SentimentClassifier()
-
     dev_rows = [json.loads(line) for line in (ROOT / "data" / "dev.jsonl").open(encoding="utf-8")]
     dev_correct = sum(1 for r in dev_rows if clf.predict(r["text"]).label == int(r["label"]))
     assert len(dev_rows) == EXPECTED_DEV_TOTAL
     assert dev_correct == EXPECTED_DEV_CORRECT
-
-    test_rows = [json.loads(line) for line in (ROOT / "data" / "test.jsonl").open(encoding="utf-8")]
-    test_correct = sum(1 for r in test_rows if clf.predict(r["text"]).label == int(r["label"]))
-    assert len(test_rows) == EXPECTED_TEST_TOTAL
-    assert test_correct == EXPECTED_TEST_CORRECT

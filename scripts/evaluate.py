@@ -57,7 +57,12 @@ def evaluate_split(split_path: Path) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=["dev", "test"], default="dev")
+    parser.add_argument(
+        "--split",
+        choices=["dev"],
+        default="dev",
+        help="only dev is allowed here; held-out sets must go through scripts/eval_harness.py",
+    )
     parser.add_argument("--json-out", type=Path, default=None)
     args = parser.parse_args()
 
