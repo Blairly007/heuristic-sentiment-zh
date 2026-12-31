@@ -10,10 +10,14 @@ from pathlib import Path
 from heuristic_sentiment_zh.classifier import classify
 
 
-def format_prediction(text: str, top_k: int = 8, mode: str = "full") -> str:
-    pred = classify(text, mode=mode)
+def format_prediction(
+    text: str, top_k: int = 8, mode: str = "full", force_binary: bool = False
+) -> str:
+    pred = classify(text, mode=mode, abstain=not force_binary)
+    label_txt = "无法判断" if pred.abstained else f"label={pred.label}"
     lines = [
-        f"判断: {pred.sentiment} (label={pred.label}, score={pred.score:+.2f})",
+        f"判断: {pred.sentiment} ({label_txt}, score={pred.score:+.2f})"
+        + (f" [弃权原因: {pred.abstain_reason}]" if pred.abstained else ""),
         "说明: score 是规则加权总分，>=0 判正面；它不是概率，也没有做过概率校准。",
     ]
     sorted_hits = sorted(pred.hits, key=lambda h: abs(h.contribution), reverse=True)[:top_k]
@@ -40,6 +44,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="只用手工启发式规则和手工词表，不使用从 train 计数学到的 n-gram 权重表",
     )
+    parser.add_argument(
+        "--force-binary",
+        action="store_true",
+        help="关闭弃权：即使没有证据或分数接近 0，也强制输出正面/负面",
+    )
     parser.add_argument("--top-k", type=int, default=8, help="展示贡献度最高的前 K 条规则（默认 8）")
     args = parser.parse_args(argv)
 
@@ -56,14 +65,17 @@ def main(argv: list[str] | None = None) -> int:
 
     mode = "rules_only" if args.rules_only else "full"
     if args.json:
-        results = [classify(t, mode=mode).to_dict(top_k=args.top_k) for t in texts]
+        results = [
+            classify(t, mode=mode, abstain=not args.force_binary).to_dict(top_k=args.top_k)
+            for t in texts
+        ]
         out = results[0] if len(results) == 1 and args.file is None else results
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         for idx, t in enumerate(texts):
             if len(texts) > 1:
                 print(f"[{idx + 1}] {t[:60]}")
-            print(format_prediction(t, top_k=args.top_k, mode=mode))
+            print(format_prediction(t, top_k=args.top_k, mode=mode, force_binary=args.force_binary))
             if idx + 1 < len(texts):
                 print()
     return 0

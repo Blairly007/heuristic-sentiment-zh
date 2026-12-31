@@ -41,6 +41,6 @@ def test_recorded_metrics_match_readme() -> None:
 def test_live_dev_benchmark_regression() -> None:
     clf = SentimentClassifier()
     dev_rows = [json.loads(line) for line in (ROOT / "data" / "dev.jsonl").open(encoding="utf-8")]
-    dev_correct = sum(1 for r in dev_rows if clf.predict(r["text"]).label == int(r["label"]))
+    dev_correct = sum(1 for r in dev_rows if clf.predict_binary(r["text"]).label == int(r["label"]))
     assert len(dev_rows) == EXPECTED_DEV_TOTAL
     assert dev_correct == EXPECTED_DEV_CORRECT

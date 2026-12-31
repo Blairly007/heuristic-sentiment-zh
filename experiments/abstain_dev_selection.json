@@ -1,0 +1,93 @@
+{
+  "criterion": "largest threshold in {0,0.5,1,1.5,2,3,4} whose dev coverage >= 0.95; abstain also when no rule fired",
+  "modes": {
+    "full": [
+      {
+        "threshold": 0,
+        "coverage": 1.0,
+        "accuracy_on_answered": 0.8875,
+        "answered": 1200
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.9817,
+        "accuracy_on_answered": 0.8947,
+        "answered": 1178
+      },
+      {
+        "threshold": 1,
+        "coverage": 0.965,
+        "accuracy_on_answered": 0.8998,
+        "answered": 1158
+      },
+      {
+        "threshold": 1.5,
+        "coverage": 0.9492,
+        "accuracy_on_answered": 0.9043,
+        "answered": 1139
+      },
+      {
+        "threshold": 2,
+        "coverage": 0.9283,
+        "accuracy_on_answered": 0.9066,
+        "answered": 1114
+      },
+      {
+        "threshold": 3,
+        "coverage": 0.8933,
+        "accuracy_on_answered": 0.9179,
+        "answered": 1072
+      },
+      {
+        "threshold": 4,
+        "coverage": 0.8625,
+        "accuracy_on_answered": 0.9227,
+        "answered": 1035
+      }
+    ],
+    "rules_only": [
+      {
+        "threshold": 0,
+        "coverage": 0.865,
+        "accuracy_on_answered": 0.7929,
+        "answered": 1038
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.785,
+        "accuracy_on_answered": 0.827,
+        "answered": 942
+      },
+      {
+        "threshold": 1,
+        "coverage": 0.7383,
+        "accuracy_on_answered": 0.833,
+        "answered": 886
+      },
+      {
+        "threshold": 1.5,
+        "coverage": 0.485,
+        "accuracy_on_answered": 0.8797,
+        "answered": 582
+      },
+      {
+        "threshold": 2,
+        "coverage": 0.425,
+        "accuracy_on_answered": 0.902,
+        "answered": 510
+      },
+      {
+        "threshold": 3,
+        "coverage": 0.2508,
+        "accuracy_on_answered": 0.9269,
+        "answered": 301
+      },
+      {
+        "threshold": 4,
+        "coverage": 0.1408,
+        "accuracy_on_answered": 0.929,
+        "answered": 169
+      }
+    ]
+  }
+}

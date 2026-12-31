@@ -25,6 +25,8 @@ PARITY_CASES = [
     "一点也不好用，根本不值得买，后悔死了。",
     "",
     "   ",
+    "这家店",
+    "123",
     "一般般吧，说不上好也说不上差。",
     "物流很快，包装完好，但是商品有划痕，客服处理很慢，比较遗憾。",
     "虽然价格有点贵，不过质量确实过硬，物有所值！",
@@ -50,7 +52,7 @@ def test_python_js_parity() -> None:
         "const cases = JSON.parse(fs.readFileSync(0, 'utf8'));"
         "const out = cases.map(t => {"
         "  const r = classifyText(t, HL_RAW_RULES);"
-        "  return { label: r.label, score: r.score, hits: r.hits.length };"
+        "  return { label: r.label, score: r.score, hits: r.hits.length, sentiment: r.sentiment, abstained: r.abstained };"
         "});"
         "process.stdout.write(JSON.stringify(out));"
     )
@@ -72,3 +74,5 @@ def test_python_js_parity() -> None:
             f"Score mismatch on case #{idx}: py={py_r.score} js={js_r['score']}"
         )
         assert len(py_r.hits) == js_r["hits"], f"Hits count mismatch on case #{idx}"
+        assert py_r.sentiment == js_r["sentiment"], f"Sentiment mismatch on case #{idx}"
+        assert py_r.abstained == js_r["abstained"], f"Abstain mismatch on case #{idx}"

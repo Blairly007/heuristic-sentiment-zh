@@ -91,7 +91,19 @@ function countNonOverlapping(str, sub) {
   return count;
 }
 
-function classifyText(text, rawRules) {
+const ABSTAIN_THRESHOLD_FULL = 1.0;
+
+function classifyText(text, rawRules, abstain = true) {
+  const r = classifyBinary(text, rawRules);
+  if (!abstain) return r;
+  let reason = null;
+  if (r.hits.length === 0) reason = "no_evidence";
+  else if (Math.abs(r.score) < ABSTAIN_THRESHOLD_FULL) reason = "low_margin";
+  if (reason === null) return r;
+  return { ...r, label: -1, sentiment: "无法判断", abstained: true, abstain_reason: reason };
+}
+
+function classifyBinary(text, rawRules) {
   const weights = getWeights(rawRules);
   const norm = preprocess(text);
   const clauses = norm.split(CLAUSE_SPLIT_RE).map((c) => c.trim()).filter(Boolean);
@@ -191,9 +203,12 @@ function classifyText(text, rawRules) {
   const label = total >= 0.0 ? 1 : 0;
   const sentiment = label === 1 ? "正面" : "负面";
   const confidence = 1.0 / (1.0 + Math.exp(-Math.abs(total) / 4.0));
-  return { label, sentiment, score: total, confidence, hits, clauses_count: clauses.length };
+  return {
+    label, sentiment, score: total, confidence, hits, clauses_count: clauses.length,
+    mode: "full", abstained: false, abstain_reason: null,
+  };
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { classifyText, preprocess };
+  module.exports = { classifyText, classifyBinary, preprocess };
 }

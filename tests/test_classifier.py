@@ -54,12 +54,23 @@ def test_punctuation_rules() -> None:
     assert any("标点规则" in h.tags for h in pred.hits)
 
 
-def test_empty_and_non_chinese_inputs() -> None:
-    pred = classify("")
-    assert pred.label in (0, 1)
-    assert pred.clauses_count == 0
-    pred_ascii = classify("   !!!   ")
-    assert pred_ascii.label in (0, 1)
+def test_empty_and_no_evidence_inputs_abstain() -> None:
+    for text in ("", "   ", "\n\t", "。。。", "123"):
+        pred = classify(text)
+        assert pred.abstained, repr(text)
+        assert pred.label == -1 and pred.sentiment == "无法判断"
+        assert pred.abstain_reason == "no_evidence"
+    assert classify("").clauses_count == 0
+    forced = classify("", abstain=False)
+    assert not forced.abstained and forced.label in (0, 1)
+
+
+def test_low_margin_abstains_in_full_mode() -> None:
+    from heuristic_sentiment_zh.classifier import ABSTAIN_THRESHOLD
+
+    assert ABSTAIN_THRESHOLD["full"] == 1.0
+    # rules_only has no margin threshold; it only abstains without evidence
+    assert ABSTAIN_THRESHOLD["rules_only"] == 0.0
 
 
 def test_cli_json_output() -> None:

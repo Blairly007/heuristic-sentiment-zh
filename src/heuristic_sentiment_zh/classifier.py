@@ -79,6 +79,12 @@ SUMMARY_MULT = 1.45
 NEG_FLIP_SCALE = 0.85
 DECISION_BIAS = -1.50
 
+# Abstention: chosen on dev only (see experiments/abstain_dev_selection.json).
+# full: largest threshold on the grid {0, .5, 1, 1.5, 2, 3, 4} with dev coverage >= 95%.
+# rules_only: no positive threshold keeps coverage >= 95%, so abstain only without evidence.
+ABSTAIN_THRESHOLD = {"full": 1.0, "rules_only": 0.0}
+ABSTAIN_TEXT = "无法判断"
+
 
 @dataclass(frozen=True)
 class RuleHit:
@@ -101,6 +107,8 @@ class Prediction:
     hits: tuple[RuleHit, ...]
     clauses_count: int
     mode: str = "full"
+    abstained: bool = False
+    abstain_reason: str | None = None
 
     @property
     def prob_positive(self) -> float:
@@ -118,6 +126,8 @@ class Prediction:
             "score_note": "score is a weighted rule sum (>=0 means positive); not a probability",
             "clauses_count": self.clauses_count,
             "mode": self.mode,
+            "abstained": self.abstained,
+            "abstain_reason": self.abstain_reason,
             "hits": [
                 {
                     "term": h.term,
@@ -226,7 +236,36 @@ class SentimentClassifier:
             mode="rules_only",
         )
 
-    def predict(self, text: str) -> Prediction:
+    def predict(self, text: str, abstain: bool = True) -> Prediction:
+        """Predict sentiment. With abstain=True (default) return 无法判断 when there is
+        no evidence (no rule fired) or |score| is below the dev-chosen threshold."""
+        pred = self._predict_raw(text)
+        if not abstain:
+            return pred
+        reason = None
+        if not pred.hits:
+            reason = "no_evidence"
+        elif abs(pred.score) < ABSTAIN_THRESHOLD[self.mode]:
+            reason = "low_margin"
+        if reason is None:
+            return pred
+        return Prediction(
+            label=-1,
+            sentiment=ABSTAIN_TEXT,
+            score=pred.score,
+            confidence=pred.confidence,
+            hits=pred.hits,
+            clauses_count=pred.clauses_count,
+            mode=pred.mode,
+            abstained=True,
+            abstain_reason=reason,
+        )
+
+    def predict_binary(self, text: str) -> Prediction:
+        """Forced positive/negative prediction without abstention (used for benchmark accuracy)."""
+        return self._predict_raw(text)
+
+    def _predict_raw(self, text: str) -> Prediction:
         if self.mode == "rules_only":
             return self._predict_rules_only(text)
         norm = preprocess(text)
@@ -329,7 +368,7 @@ class SentimentClassifier:
 _DEFAULT_CLASSIFIERS: dict[str, SentimentClassifier] = {}
 
 
-def classify(text: str, mode: str = "full") -> Prediction:
+def classify(text: str, mode: str = "full", abstain: bool = True) -> Prediction:
     """Classify a Chinese review.
 
     mode="full": hand-written heuristic structure + count-mined n-gram log-odds table.
@@ -337,4 +376,4 @@ def classify(text: str, mode: str = "full") -> Prediction:
     """
     if mode not in _DEFAULT_CLASSIFIERS:
         _DEFAULT_CLASSIFIERS[mode] = SentimentClassifier(mode=mode)
-    return _DEFAULT_CLASSIFIERS[mode].predict(text)
+    return _DEFAULT_CLASSIFIERS[mode].predict(text, abstain=abstain)
