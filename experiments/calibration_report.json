@@ -1,0 +1,1361 @@
+{
+  "bins": 15,
+  "splits": {
+    "dev": {
+      "full": {
+        "legacy_sigmoid_score_over_4": {
+          "ece_15bin": 0.0474,
+          "nll": 0.3844,
+          "brier": 0.09,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 352,
+              "mean_prob": 0.0145,
+              "frac_positive": 0.0653
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 76,
+              "mean_prob": 0.0988,
+              "frac_positive": 0.0789
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 51,
+              "mean_prob": 0.1627,
+              "frac_positive": 0.098
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 39,
+              "mean_prob": 0.2295,
+              "frac_positive": 0.2821
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 25,
+              "mean_prob": 0.3011,
+              "frac_positive": 0.12
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 33,
+              "mean_prob": 0.3657,
+              "frac_positive": 0.2727
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 31,
+              "mean_prob": 0.4327,
+              "frac_positive": 0.3226
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 22,
+              "mean_prob": 0.5023,
+              "frac_positive": 0.5455
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 17,
+              "mean_prob": 0.5706,
+              "frac_positive": 0.5882
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 16,
+              "mean_prob": 0.6333,
+              "frac_positive": 0.5
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 24,
+              "mean_prob": 0.6975,
+              "frac_positive": 0.6667
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 24,
+              "mean_prob": 0.7696,
+              "frac_positive": 0.75
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 32,
+              "mean_prob": 0.8338,
+              "frac_positive": 0.75
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 37,
+              "mean_prob": 0.9044,
+              "frac_positive": 0.9189
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 421,
+              "mean_prob": 0.9913,
+              "frac_positive": 0.9596
+            }
+          ]
+        },
+        "temperature_dev": {
+          "ece_15bin": 0.0644,
+          "nll": 0.3377,
+          "brier": 0.0944,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 198,
+              "mean_prob": 0.0215,
+              "frac_positive": 0.0606
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 94,
+              "mean_prob": 0.0992,
+              "frac_positive": 0.0638
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 67,
+              "mean_prob": 0.1633,
+              "frac_positive": 0.0746
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 76,
+              "mean_prob": 0.2317,
+              "frac_positive": 0.0789
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 64,
+              "mean_prob": 0.3006,
+              "frac_positive": 0.1719
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 42,
+              "mean_prob": 0.3685,
+              "frac_positive": 0.1905
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 55,
+              "mean_prob": 0.4345,
+              "frac_positive": 0.2364
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 40,
+              "mean_prob": 0.4985,
+              "frac_positive": 0.575
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 30,
+              "mean_prob": 0.5694,
+              "frac_positive": 0.5333
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 34,
+              "mean_prob": 0.6322,
+              "frac_positive": 0.7353
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 40,
+              "mean_prob": 0.7008,
+              "frac_positive": 0.725
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 30,
+              "mean_prob": 0.7679,
+              "frac_positive": 0.9
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 49,
+              "mean_prob": 0.8357,
+              "frac_positive": 0.9592
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 71,
+              "mean_prob": 0.9019,
+              "frac_positive": 0.9014
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 310,
+              "mean_prob": 0.9819,
+              "frac_positive": 0.971
+            }
+          ]
+        },
+        "platt_dev": {
+          "ece_15bin": 0.0584,
+          "nll": 0.3354,
+          "brier": 0.0934,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 217,
+              "mean_prob": 0.0219,
+              "frac_positive": 0.0553
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 102,
+              "mean_prob": 0.0982,
+              "frac_positive": 0.098
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 79,
+              "mean_prob": 0.1672,
+              "frac_positive": 0.0506
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 75,
+              "mean_prob": 0.2302,
+              "frac_positive": 0.1067
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 53,
+              "mean_prob": 0.2959,
+              "frac_positive": 0.2264
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 55,
+              "mean_prob": 0.3667,
+              "frac_positive": 0.2
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 48,
+              "mean_prob": 0.4304,
+              "frac_positive": 0.4583
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 30,
+              "mean_prob": 0.5015,
+              "frac_positive": 0.5333
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 33,
+              "mean_prob": 0.5657,
+              "frac_positive": 0.697
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 35,
+              "mean_prob": 0.6355,
+              "frac_positive": 0.7714
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 30,
+              "mean_prob": 0.6958,
+              "frac_positive": 0.7667
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 35,
+              "mean_prob": 0.7679,
+              "frac_positive": 0.9429
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 50,
+              "mean_prob": 0.8356,
+              "frac_positive": 0.98
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 72,
+              "mean_prob": 0.9038,
+              "frac_positive": 0.9167
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 286,
+              "mean_prob": 0.9814,
+              "frac_positive": 0.9685
+            }
+          ]
+        }
+      },
+      "rules_only": {
+        "legacy_sigmoid_score_over_4": {
+          "ece_15bin": 0.172,
+          "nll": 0.561,
+          "brier": 0.1876,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 6,
+              "mean_prob": 0.0455,
+              "frac_positive": 0.1667
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 6,
+              "mean_prob": 0.111,
+              "frac_positive": 0.1667
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 8,
+              "mean_prob": 0.1765,
+              "frac_positive": 0.125
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 29,
+              "mean_prob": 0.2366,
+              "frac_positive": 0.0
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 55,
+              "mean_prob": 0.3053,
+              "frac_positive": 0.0545
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 106,
+              "mean_prob": 0.3663,
+              "frac_positive": 0.1415
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 198,
+              "mean_prob": 0.4308,
+              "frac_positive": 0.2172
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 259,
+              "mean_prob": 0.5003,
+              "frac_positive": 0.3668
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 195,
+              "mean_prob": 0.5692,
+              "frac_positive": 0.7077
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 126,
+              "mean_prob": 0.6373,
+              "frac_positive": 0.8254
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 102,
+              "mean_prob": 0.7,
+              "frac_positive": 0.8922
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 66,
+              "mean_prob": 0.7626,
+              "frac_positive": 0.8636
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 30,
+              "mean_prob": 0.8291,
+              "frac_positive": 1.0
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 11,
+              "mean_prob": 0.8846,
+              "frac_positive": 1.0
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 3,
+              "mean_prob": 0.9397,
+              "frac_positive": 1.0
+            }
+          ]
+        },
+        "temperature_dev": {
+          "ece_15bin": 0.0754,
+          "nll": 0.5021,
+          "brier": 0.1627,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 51,
+              "mean_prob": 0.0284,
+              "frac_positive": 0.0588
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 56,
+              "mean_prob": 0.1006,
+              "frac_positive": 0.0536
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 69,
+              "mean_prob": 0.1691,
+              "frac_positive": 0.087
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 50,
+              "mean_prob": 0.2346,
+              "frac_positive": 0.28
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 90,
+              "mean_prob": 0.3032,
+              "frac_positive": 0.1778
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 92,
+              "mean_prob": 0.3466,
+              "frac_positive": 0.2391
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 20,
+              "mean_prob": 0.446,
+              "frac_positive": 0.5
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 211,
+              "mean_prob": 0.4999,
+              "frac_positive": 0.3318
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 29,
+              "mean_prob": 0.5482,
+              "frac_positive": 0.5172
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 95,
+              "mean_prob": 0.654,
+              "frac_positive": 0.7158
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 81,
+              "mean_prob": 0.6985,
+              "frac_positive": 0.6667
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 55,
+              "mean_prob": 0.7728,
+              "frac_positive": 0.8
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 84,
+              "mean_prob": 0.8331,
+              "frac_positive": 0.8571
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 96,
+              "mean_prob": 0.9024,
+              "frac_positive": 0.875
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 121,
+              "mean_prob": 0.9679,
+              "frac_positive": 0.9256
+            }
+          ]
+        },
+        "platt_dev": {
+          "ece_15bin": 0.0481,
+          "nll": 0.494,
+          "brier": 0.159,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 75,
+              "mean_prob": 0.031,
+              "frac_positive": 0.0533
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 88,
+              "mean_prob": 0.1038,
+              "frac_positive": 0.0682
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 57,
+              "mean_prob": 0.1648,
+              "frac_positive": 0.2456
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 158,
+              "mean_prob": 0.2452,
+              "frac_positive": 0.1962
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 30,
+              "mean_prob": 0.2936,
+              "frac_positive": 0.3
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 27,
+              "mean_prob": 0.375,
+              "frac_positive": 0.4074
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 219,
+              "mean_prob": 0.4251,
+              "frac_positive": 0.3607
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 20,
+              "mean_prob": 0.496,
+              "frac_positive": 0.5
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 89,
+              "mean_prob": 0.5897,
+              "frac_positive": 0.7079
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 77,
+              "mean_prob": 0.6343,
+              "frac_positive": 0.6623
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 32,
+              "mean_prob": 0.6937,
+              "frac_positive": 0.8125
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 81,
+              "mean_prob": 0.7724,
+              "frac_positive": 0.8272
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 57,
+              "mean_prob": 0.8327,
+              "frac_positive": 0.8421
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 87,
+              "mean_prob": 0.8991,
+              "frac_positive": 0.8966
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 103,
+              "mean_prob": 0.9679,
+              "frac_positive": 0.932
+            }
+          ]
+        }
+      }
+    },
+    "test": {
+      "full": {
+        "legacy_sigmoid_score_over_4": {
+          "ece_15bin": 0.063,
+          "nll": 0.3584,
+          "brier": 0.0925,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 311,
+              "mean_prob": 0.0151,
+              "frac_positive": 0.0547
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 69,
+              "mean_prob": 0.1013,
+              "frac_positive": 0.029
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 62,
+              "mean_prob": 0.1639,
+              "frac_positive": 0.2258
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 40,
+              "mean_prob": 0.2337,
+              "frac_positive": 0.2
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 21,
+              "mean_prob": 0.3067,
+              "frac_positive": 0.0952
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 27,
+              "mean_prob": 0.3663,
+              "frac_positive": 0.2593
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 30,
+              "mean_prob": 0.4311,
+              "frac_positive": 0.2333
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 23,
+              "mean_prob": 0.4938,
+              "frac_positive": 0.3478
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 19,
+              "mean_prob": 0.568,
+              "frac_positive": 0.4211
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 18,
+              "mean_prob": 0.64,
+              "frac_positive": 0.4444
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 20,
+              "mean_prob": 0.7026,
+              "frac_positive": 0.6
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 15,
+              "mean_prob": 0.7724,
+              "frac_positive": 0.6
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 35,
+              "mean_prob": 0.8392,
+              "frac_positive": 0.7143
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 39,
+              "mean_prob": 0.9082,
+              "frac_positive": 0.8205
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 471,
+              "mean_prob": 0.9909,
+              "frac_positive": 0.9533
+            }
+          ]
+        },
+        "temperature_dev": {
+          "ece_15bin": 0.0591,
+          "nll": 0.3218,
+          "brier": 0.0941,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 167,
+              "mean_prob": 0.0181,
+              "frac_positive": 0.0359
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 89,
+              "mean_prob": 0.0982,
+              "frac_positive": 0.0562
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 67,
+              "mean_prob": 0.1677,
+              "frac_positive": 0.0896
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 63,
+              "mean_prob": 0.2372,
+              "frac_positive": 0.0635
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 71,
+              "mean_prob": 0.2966,
+              "frac_positive": 0.2254
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 41,
+              "mean_prob": 0.3634,
+              "frac_positive": 0.122
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 54,
+              "mean_prob": 0.4353,
+              "frac_positive": 0.2222
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 38,
+              "mean_prob": 0.4981,
+              "frac_positive": 0.3684
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 33,
+              "mean_prob": 0.5681,
+              "frac_positive": 0.4545
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 26,
+              "mean_prob": 0.6329,
+              "frac_positive": 0.5769
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 34,
+              "mean_prob": 0.7049,
+              "frac_positive": 0.6471
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 34,
+              "mean_prob": 0.765,
+              "frac_positive": 0.8824
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 57,
+              "mean_prob": 0.8371,
+              "frac_positive": 0.8596
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 98,
+              "mean_prob": 0.9052,
+              "frac_positive": 0.9184
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 328,
+              "mean_prob": 0.9813,
+              "frac_positive": 0.9726
+            }
+          ]
+        },
+        "platt_dev": {
+          "ece_15bin": 0.0503,
+          "nll": 0.3152,
+          "brier": 0.0913,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 190,
+              "mean_prob": 0.0208,
+              "frac_positive": 0.0368
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 91,
+              "mean_prob": 0.0996,
+              "frac_positive": 0.0659
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 66,
+              "mean_prob": 0.1655,
+              "frac_positive": 0.0606
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 89,
+              "mean_prob": 0.2327,
+              "frac_positive": 0.1798
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 52,
+              "mean_prob": 0.2965,
+              "frac_positive": 0.1731
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 48,
+              "mean_prob": 0.3692,
+              "frac_positive": 0.2292
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 47,
+              "mean_prob": 0.4291,
+              "frac_positive": 0.2553
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 33,
+              "mean_prob": 0.5017,
+              "frac_positive": 0.3636
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 27,
+              "mean_prob": 0.5656,
+              "frac_positive": 0.6667
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 28,
+              "mean_prob": 0.6388,
+              "frac_positive": 0.6071
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 32,
+              "mean_prob": 0.6952,
+              "frac_positive": 0.8125
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 37,
+              "mean_prob": 0.7686,
+              "frac_positive": 0.8649
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 60,
+              "mean_prob": 0.8342,
+              "frac_positive": 0.8667
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 99,
+              "mean_prob": 0.9036,
+              "frac_positive": 0.9293
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 301,
+              "mean_prob": 0.9811,
+              "frac_positive": 0.9767
+            }
+          ]
+        }
+      },
+      "rules_only": {
+        "legacy_sigmoid_score_over_4": {
+          "ece_15bin": 0.1622,
+          "nll": 0.5584,
+          "brier": 0.1871,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 1,
+              "mean_prob": 0.0494,
+              "frac_positive": 0.0
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 7,
+              "mean_prob": 0.0966,
+              "frac_positive": 0.0
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 16,
+              "mean_prob": 0.1726,
+              "frac_positive": 0.0625
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 21,
+              "mean_prob": 0.2387,
+              "frac_positive": 0.0952
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 54,
+              "mean_prob": 0.3058,
+              "frac_positive": 0.1667
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 79,
+              "mean_prob": 0.3655,
+              "frac_positive": 0.1392
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 189,
+              "mean_prob": 0.4308,
+              "frac_positive": 0.1481
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 251,
+              "mean_prob": 0.4996,
+              "frac_positive": 0.3785
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 208,
+              "mean_prob": 0.5701,
+              "frac_positive": 0.6298
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 165,
+              "mean_prob": 0.6371,
+              "frac_positive": 0.8182
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 96,
+              "mean_prob": 0.6997,
+              "frac_positive": 0.9062
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 57,
+              "mean_prob": 0.7645,
+              "frac_positive": 0.9474
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 40,
+              "mean_prob": 0.8318,
+              "frac_positive": 0.975
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 15,
+              "mean_prob": 0.8963,
+              "frac_positive": 1.0
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 1,
+              "mean_prob": 0.9376,
+              "frac_positive": 1.0
+            }
+          ]
+        },
+        "temperature_dev": {
+          "ece_15bin": 0.0729,
+          "nll": 0.4971,
+          "brier": 0.1637,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 49,
+              "mean_prob": 0.0283,
+              "frac_positive": 0.102
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 51,
+              "mean_prob": 0.1019,
+              "frac_positive": 0.1373
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 50,
+              "mean_prob": 0.169,
+              "frac_positive": 0.14
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 38,
+              "mean_prob": 0.225,
+              "frac_positive": 0.1053
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 98,
+              "mean_prob": 0.303,
+              "frac_positive": 0.102
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 80,
+              "mean_prob": 0.3467,
+              "frac_positive": 0.225
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 27,
+              "mean_prob": 0.4457,
+              "frac_positive": 0.2593
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 204,
+              "mean_prob": 0.4997,
+              "frac_positive": 0.3824
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 21,
+              "mean_prob": 0.5547,
+              "frac_positive": 0.4762
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 101,
+              "mean_prob": 0.6542,
+              "frac_positive": 0.5545
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 87,
+              "mean_prob": 0.701,
+              "frac_positive": 0.6897
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 65,
+              "mean_prob": 0.7737,
+              "frac_positive": 0.7538
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 118,
+              "mean_prob": 0.8329,
+              "frac_positive": 0.8475
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 89,
+              "mean_prob": 0.9037,
+              "frac_positive": 0.8989
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 122,
+              "mean_prob": 0.9718,
+              "frac_positive": 0.959
+            }
+          ]
+        },
+        "platt_dev": {
+          "ece_15bin": 0.0456,
+          "nll": 0.4858,
+          "brier": 0.1579,
+          "bins": [
+            {
+              "lo": 0.0,
+              "hi": 0.0667,
+              "count": 73,
+              "mean_prob": 0.0316,
+              "frac_positive": 0.0959
+            },
+            {
+              "lo": 0.0667,
+              "hi": 0.1333,
+              "count": 64,
+              "mean_prob": 0.1015,
+              "frac_positive": 0.1406
+            },
+            {
+              "lo": 0.1333,
+              "hi": 0.2,
+              "count": 46,
+              "mean_prob": 0.156,
+              "frac_positive": 0.1522
+            },
+            {
+              "lo": 0.2,
+              "hi": 0.2667,
+              "count": 158,
+              "mean_prob": 0.2439,
+              "frac_positive": 0.1266
+            },
+            {
+              "lo": 0.2667,
+              "hi": 0.3333,
+              "count": 26,
+              "mean_prob": 0.2963,
+              "frac_positive": 0.3077
+            },
+            {
+              "lo": 0.3333,
+              "hi": 0.4,
+              "count": 34,
+              "mean_prob": 0.3755,
+              "frac_positive": 0.2941
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.4667,
+              "count": 206,
+              "mean_prob": 0.4241,
+              "frac_positive": 0.4029
+            },
+            {
+              "lo": 0.4667,
+              "hi": 0.5333,
+              "count": 15,
+              "mean_prob": 0.5048,
+              "frac_positive": 0.3333
+            },
+            {
+              "lo": 0.5333,
+              "hi": 0.6,
+              "count": 97,
+              "mean_prob": 0.5885,
+              "frac_positive": 0.5464
+            },
+            {
+              "lo": 0.6,
+              "hi": 0.6667,
+              "count": 77,
+              "mean_prob": 0.6349,
+              "frac_positive": 0.7013
+            },
+            {
+              "lo": 0.6667,
+              "hi": 0.7333,
+              "count": 43,
+              "mean_prob": 0.6926,
+              "frac_positive": 0.7209
+            },
+            {
+              "lo": 0.7333,
+              "hi": 0.8,
+              "count": 112,
+              "mean_prob": 0.774,
+              "frac_positive": 0.8214
+            },
+            {
+              "lo": 0.8,
+              "hi": 0.8667,
+              "count": 59,
+              "mean_prob": 0.8301,
+              "frac_positive": 0.8644
+            },
+            {
+              "lo": 0.8667,
+              "hi": 0.9333,
+              "count": 80,
+              "mean_prob": 0.8967,
+              "frac_positive": 0.9
+            },
+            {
+              "lo": 0.9333,
+              "hi": 1.0,
+              "count": 110,
+              "mean_prob": 0.9709,
+              "frac_positive": 0.9636
+            }
+          ]
+        }
+      }
+    }
+  }
+}

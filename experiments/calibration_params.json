@@ -1,0 +1,28 @@
+{
+  "fitted_on": "chnsenticorp-dev",
+  "objective": "negative log-likelihood",
+  "params": {
+    "full": {
+      "temperature": 7.1823,
+      "platt_a": 0.13792,
+      "platt_b": -0.20852,
+      "dev_ece_legacy": 0.0474,
+      "dev_ece_temperature": 0.0644,
+      "dev_ece_platt": 0.0584,
+      "dev_nll_legacy": 0.3844,
+      "dev_nll_temperature": 0.3377,
+      "dev_nll_platt": 0.3354
+    },
+    "rules_only": {
+      "temperature": 1.4705,
+      "platt_a": 0.70746,
+      "platt_b": -0.31593,
+      "dev_ece_legacy": 0.172,
+      "dev_ece_temperature": 0.0754,
+      "dev_ece_platt": 0.0481,
+      "dev_nll_legacy": 0.561,
+      "dev_nll_temperature": 0.5021,
+      "dev_nll_platt": 0.494
+    }
+  }
+}
