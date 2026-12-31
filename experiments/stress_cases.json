@@ -1,0 +1,35 @@
+{
+  "description": "Hand-written stress cases for sarcasm, negation, contrast and slang. Not used for tuning. Expected labels are the reviewer's reading; 'ambiguous' means no single correct label is asserted.",
+  "cases": [
+    {
+      "text": "真是太棒了，等了三个小时才上菜。",
+      "expected": "negative",
+      "note": "sarcasm"
+    },
+    {
+      "text": "不是不好，而是没有想象中那么好。",
+      "expected": "negative",
+      "note": "double negation + contrast"
+    },
+    {
+      "text": "以前很好，现在一点也不好。",
+      "expected": "negative",
+      "note": "temporal contrast + negation"
+    },
+    {
+      "text": "好是好，就是价格贵得离谱。",
+      "expected": "negative",
+      "note": "concessive + contrast"
+    },
+    {
+      "text": "差点以为这次又要踩雷，结果意外满意。",
+      "expected": "positive",
+      "note": "negative expectation reversed"
+    },
+    {
+      "text": "这家店可太刑了。",
+      "expected": "ambiguous",
+      "note": "internet slang 刑 is usually negative; marked ambiguous/negative-slang"
+    }
+  ]
+}
