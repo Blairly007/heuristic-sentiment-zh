@@ -37,7 +37,19 @@ DATASETS = {
     "douban-dmsc": ROOT / "data" / "cross" / "dmsc_binary.jsonl",
 }
 HELD_OUT = {"chnsenticorp-test", "waimai", "douban-dmsc"}
-CONFIGS = ("full", "rules_only", "nb", "lr", "majority")
+CONFIGS = (
+    "full",
+    "rules_only",
+    "nb",
+    "lr",
+    "majority",
+    "nb14",
+    "lr14",
+    "nb14_prep",
+    "lr14_prep",
+)
+CURRENT_LABELS: list[int] = []
+ABSTAIN_STATS: dict[str, object] = {}
 
 
 def load_jsonl(path: Path) -> tuple[list[str], list[int]]:
@@ -80,14 +92,20 @@ def train_sklearn(kind: str):
     from sklearn.naive_bayes import MultinomialNB
 
     train_x, train_y = load_jsonl(ROOT / "data" / "train.jsonl")
-    if kind == "nb":
+    if kind.startswith("nb"):
         vec = CountVectorizer(analyzer="char", ngram_range=(1, 3), min_df=2)
         model = MultinomialNB(alpha=1.0)
     else:
         vec = TfidfVectorizer(analyzer="char", ngram_range=(1, 3), min_df=2, sublinear_tf=True)
         model = LogisticRegression(max_iter=1000, C=2.0)
+    if kind.endswith("14") or kind.endswith("prep"):
+        vec.set_params(ngram_range=(1, 4))
+    if kind.endswith("prep"):
+        from heuristic_sentiment_zh.classifier import preprocess
+
+        train_x = [preprocess(t) for t in train_x]
     model.fit(vec.fit_transform(train_x), train_y)
-    return vec, model
+    return vec, model, kind.endswith("prep")
 
 
 def predict_all(config: str, texts: list[str]) -> tuple[list[int], list[float] | None]:
@@ -96,13 +114,34 @@ def predict_all(config: str, texts: list[str]) -> tuple[list[int], list[float] |
         from heuristic_sentiment_zh.classifier import SentimentClassifier
 
         clf = SentimentClassifier(mode=config)
-        preds = [clf.predict(t) for t in texts]
+        preds = [clf.predict_binary(t) for t in texts]
+        decided = [clf.predict(t) for t in texts]
+        answered = [(d, y) for d, y in zip(decided, CURRENT_LABELS, strict=True) if not d.abstained]
+        ABSTAIN_STATS.clear()
+        ABSTAIN_STATS.update(
+            {
+                "coverage": round(len(answered) / len(texts), 4),
+                "answered": len(answered),
+                "abstained": len(texts) - len(answered),
+                "accuracy_on_answered": round(
+                    sum(d.label == y for d, y in answered) / len(answered), 4
+                )
+                if answered
+                else None,
+                "abstain_no_evidence": sum(d.abstain_reason == "no_evidence" for d in decided),
+                "abstain_low_margin": sum(d.abstain_reason == "low_margin" for d in decided),
+            }
+        )
         return [p.label for p in preds], [p.prob_positive for p in preds]
     if config == "majority":
         _, train_y = load_jsonl(ROOT / "data" / "train.jsonl")
         maj = Counter(train_y).most_common(1)[0][0]
         return [maj] * len(texts), None
-    vec, model = train_sklearn(config)
+    vec, model, prep = train_sklearn(config)
+    if prep:
+        from heuristic_sentiment_zh.classifier import preprocess
+
+        texts = [preprocess(t) for t in texts]
     x = vec.transform(texts)
     preds = [int(p) for p in model.predict(x)]
     probs = [float(p) for p in model.predict_proba(x)[:, 1]]
@@ -154,12 +193,17 @@ def main() -> int:
 
     commit, dirty = git_info()
     texts, labels = load_jsonl(path)
+    CURRENT_LABELS.clear()
+    CURRENT_LABELS.extend(labels)
+    ABSTAIN_STATS.clear()
     t0 = time.perf_counter()
     preds, probs = predict_all(args.config, texts)
     elapsed = time.perf_counter() - t0
     result = metrics(labels, preds)
     result["elapsed_sec"] = round(elapsed, 3)
 
+    if ABSTAIN_STATS:
+        result["abstain"] = dict(ABSTAIN_STATS)
     if probs is not None and args.config in ("full", "rules_only"):
         from heuristic_sentiment_zh.calibration import expected_calibration_error
 
