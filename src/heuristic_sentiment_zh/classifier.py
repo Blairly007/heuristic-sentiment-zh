@@ -103,12 +103,18 @@ class Prediction:
     label: int
     sentiment: str
     score: float
-    confidence: float
+    # Uncalibrated legacy value sigmoid(|score| / 4) in [0.5, 1). NOT a probability.
+    confidence_proxy: float
     hits: tuple[RuleHit, ...]
     clauses_count: int
     mode: str = "full"
     abstained: bool = False
     abstain_reason: str | None = None
+
+    @property
+    def confidence(self) -> float:
+        """Deprecated alias of confidence_proxy (uncalibrated, not a probability)."""
+        return self.confidence_proxy
 
     @property
     def prob_positive(self) -> float:
@@ -230,7 +236,7 @@ class SentimentClassifier:
             label=label,
             sentiment="正面" if label == 1 else "负面",
             score=total,
-            confidence=1.0 / (1.0 + math.exp(-abs(total) / 4.0)),
+            confidence_proxy=1.0 / (1.0 + math.exp(-abs(total) / 4.0)),
             hits=tuple(hits),
             clauses_count=len(clauses),
             mode="rules_only",
@@ -253,7 +259,7 @@ class SentimentClassifier:
             label=-1,
             sentiment=ABSTAIN_TEXT,
             score=pred.score,
-            confidence=pred.confidence,
+            confidence_proxy=pred.confidence_proxy,
             hits=pred.hits,
             clauses_count=pred.clauses_count,
             mode=pred.mode,
@@ -359,7 +365,7 @@ class SentimentClassifier:
             label=label,
             sentiment=sentiment,
             score=total,
-            confidence=confidence,
+            confidence_proxy=confidence,
             hits=tuple(hits),
             clauses_count=len(clauses),
         )

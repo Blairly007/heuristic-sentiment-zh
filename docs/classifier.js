@@ -202,9 +202,9 @@ function classifyBinary(text, rawRules) {
 
   const label = total >= 0.0 ? 1 : 0;
   const sentiment = label === 1 ? "正面" : "负面";
-  const confidence = 1.0 / (1.0 + Math.exp(-Math.abs(total) / 4.0));
+  const confidence_proxy = 1.0 / (1.0 + Math.exp(-Math.abs(total) / 4.0));
   return {
-    label, sentiment, score: total, confidence, hits, clauses_count: clauses.length,
+    label, sentiment, score: total, confidence_proxy, hits, clauses_count: clauses.length,
     mode: "full", abstained: false, abstain_reason: null,
   };
 }
