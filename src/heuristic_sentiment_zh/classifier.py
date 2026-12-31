@@ -1,0 +1,235 @@
+"""Pure Python stdlib Heuristic Learning Chinese review sentiment classifier.
+
+No neural networks, no gradient descent, no pretrained embeddings, and no third-party
+runtime dependencies. Every prediction returns the fired rules and their exact score
+contributions for full explainability.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+
+from heuristic_sentiment_zh.rules_data import get_ngram_weights
+
+# Common Traditional -> Simplified character pairs observed in Chinese reviews
+T2S_MAP: dict[str, str] = {
+    "這": "这", "為": "为", "來": "来", "時": "时", "對": "对", "會": "会",
+    "說": "说", "裡": "里", "們": "们", "後": "后", "發": "发", "經": "经",
+    "開": "开", "關": "关", "過": "过", "問": "问", "個": "个", "學": "学",
+    "點": "点", "機": "机", "還": "还", "從": "从", "動": "动", "實": "实",
+    "當": "当", "現": "现", "體": "体", "樣": "样", "長": "长", "見": "见",
+    "給": "给", "總": "总", "無": "无", "應": "应", "進": "进", "業": "业",
+    "種": "种", "與": "与", "條": "条", "話": "话", "覺": "觉", "讓": "让",
+    "錯": "错", "買": "买", "賣": "卖", "貴": "贵", "舊": "旧", "髒": "脏",
+    "壞": "坏", "爛": "烂", "難": "难", "滿": "满", "歡": "欢", "樂": "乐",
+    "薦": "荐", "評": "评", "價": "价", "務": "务", "態": "态", "環": "环",
+    "間": "间", "廳": "厅", "館": "馆", "電": "电", "設": "设", "網": "网",
+    "訊": "讯", "號": "号", "線": "线", "書": "书", "頁": "页", "裝": "装",
+    "訂": "订", "紙": "纸", "質": "质", "譯": "译", "邏": "逻", "輯": "辑",
+    "閱": "阅", "讀": "读", "購": "购", "貨": "货", "運": "运", "廠": "厂",
+    "優": "优", "顯": "显", "鍵": "键", "盤": "盘", "螢": "萤", "風": "风",
+    "熱": "热", "聲": "声", "響": "响", "統": "统", "驅": "驱", "驚": "惊",
+    "遺": "遗", "騙": "骗", "厭": "厌", "氣": "气", "憤": "愤", "語": "语",
+    "極": "极", "並": "并", "較": "较", "雖": "虽", "結": "结", "標": "标",
+    "廣": "广", "東": "东", "納": "纳", "調": "调", "於": "于", "衛": "卫",
+}
+_T2S_TRANS = str.maketrans(T2S_MAP)
+
+CLAUSE_SPLIT_RE = re.compile(r"[，。！？；、,.!?;\n\r~～…\s]+")
+REPLY_RE = re.compile(r"(宾馆反馈|酒店反馈|商家回复|店家回复)\s*\d{4}.*$")
+
+# Structural discourse cues (developed through dev error analysis)
+CONTRAST_HEADS = (
+    "但是", "不过", "可是", "然而", "唯独", "唯一不足", "唯一缺点",
+    "遗憾的是", "结果", "居然", "竟然", "却",
+)
+CONCESSIVE_HEADS = ("虽然", "尽管", "虽说", "固然", "本来以为", "原本以为")
+SUMMARY_HEADS = (
+    "总的来说", "总体来说", "总体而言", "总之", "综上所述", "总体看", "总体上", "总而言之",
+)
+NEG_EXEMPT = (
+    "没想到", "想不到", "迫不及待", "不可多得", "不错", "不愧", "不仅", "不但",
+    "不管", "不论", "无论", "不用说", "不得不", "无不", "没有不", "爱不释手",
+    "百看不厌", "赞不绝口", "不虚此行", "物有所值", "不亦乐乎", "不厌其烦",
+    "不二之选", "不赖", "不贵",
+)
+NEG_PREFIX = (
+    "不是", "并不", "并非", "没有", "不太", "不够", "不能", "不再", "毫无", "难以",
+    "一点也不", "一点都不", "根本不", "完全不", "不算", "不怎么", "不大", "不", "没",
+)
+
+# Tuned heuristic parameters (calibrated on dev split; frozen before test evaluation)
+SUB_DECAY = 0.70
+UNIGRAM_SUB_DECAY = 0.00
+CONTRAST_MULT = 1.35
+AFTER_CONTRAST_MULT = 1.10
+CONCESSIVE_MULT = 0.75
+SUMMARY_MULT = 1.45
+NEG_FLIP_SCALE = 0.85
+DECISION_BIAS = -1.50
+
+
+@dataclass(frozen=True)
+class RuleHit:
+    """Single fired heuristic rule with its span, category tags, and score contribution."""
+
+    term: str
+    base_weight: float
+    contribution: float
+    tags: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Prediction:
+    """Explainable sentiment classification result."""
+
+    label: int
+    sentiment: str
+    score: float
+    confidence: float
+    hits: tuple[RuleHit, ...]
+    clauses_count: int
+
+    def to_dict(self, top_k: int | None = None) -> dict[str, object]:
+        sorted_hits = sorted(self.hits, key=lambda h: abs(h.contribution), reverse=True)
+        if top_k is not None:
+            sorted_hits = sorted_hits[:top_k]
+        return {
+            "label": self.label,
+            "sentiment": self.sentiment,
+            "score": round(self.score, 4),
+            "confidence": round(self.confidence, 4),
+            "clauses_count": self.clauses_count,
+            "hits": [
+                {
+                    "term": h.term,
+                    "base_weight": round(h.base_weight, 4),
+                    "contribution": round(h.contribution, 4),
+                    "tags": list(h.tags),
+                }
+                for h in sorted_hits
+            ],
+        }
+
+
+def preprocess(text: str) -> str:
+    """Normalize Traditional Chinese characters and strip trailing merchant replies."""
+    normalized = text.translate(_T2S_TRANS)
+    return REPLY_RE.sub("", normalized).strip()
+
+
+class SentimentClassifier:
+    """Heuristic Learning Chinese review sentiment classifier."""
+
+    def __init__(self, weights: dict[str, float] | None = None) -> None:
+        self._weights = weights if weights is not None else get_ngram_weights()
+
+    def predict(self, text: str) -> Prediction:
+        norm = preprocess(text)
+        clauses = [c.strip() for c in CLAUSE_SPLIT_RE.split(norm) if c.strip()]
+        total = DECISION_BIAS
+        seen_grams: set[str] = set()
+        hits: list[RuleHit] = []
+        after_contrast = False
+        weights = self._weights
+
+        for cl in clauses:
+            mult = 1.0
+            clause_tags: list[str] = []
+            head6 = cl[:6]
+            head8 = cl[:8]
+
+            if any(h in head6 for h in CONTRAST_HEADS):
+                after_contrast = True
+                mult = CONTRAST_MULT
+                clause_tags.append("转折加权")
+            elif after_contrast:
+                mult = AFTER_CONTRAST_MULT
+                clause_tags.append("转折后句")
+
+            if any(h in head6 for h in CONCESSIVE_HEADS):
+                mult = CONCESSIVE_MULT
+                after_contrast = False
+                clause_tags = ["让步降权"]
+
+            if any(h in head8 for h in SUMMARY_HEADS):
+                mult = SUMMARY_MULT
+                clause_tags.append("总结加权")
+
+            length = len(cl)
+            matched_spans: list[tuple[int, int, str, float]] = []
+            for n in (4, 3, 2, 1):
+                if length < n:
+                    continue
+                for i in range(length - n + 1):
+                    g = cl[i : i + n]
+                    w = weights.get(g)
+                    if w is None or g in seen_grams:
+                        continue
+                    matched_spans.append((i, i + n, g, w))
+
+            covered = [False] * length
+            for i, j, g, w in matched_spans:
+                if g in seen_grams:
+                    continue
+                seen_grams.add(g)
+                is_sub = all(covered[k] for k in range(i, j))
+                factor = (UNIGRAM_SUB_DECAY if len(g) == 1 else SUB_DECAY) if is_sub else 1.0
+                for k in range(i, j):
+                    covered[k] = True
+
+                if factor == 0.0:
+                    continue
+
+                tags = list(clause_tags)
+                if is_sub:
+                    tags.append("子串衰减")
+
+                eff_w = w * factor * mult
+                if len(g) <= 2 and w > 0.45 and not g.startswith(("不", "没", "无")):
+                    prefix = cl[max(0, i - 4) : i]
+                    window = cl[max(0, i - 4) : min(length, j + 2)]
+                    if (
+                        prefix
+                        and not any(ex in window for ex in NEG_EXEMPT)
+                        and any(prefix.endswith(np) for np in NEG_PREFIX)
+                    ):
+                        eff_w = -eff_w * NEG_FLIP_SCALE
+                        tags.append("否定翻转")
+
+                total += eff_w
+                hits.append(RuleHit(term=g, base_weight=w, contribution=eff_w, tags=tuple(tags)))
+
+        if "？！" in norm or "!?" in norm or "???" in norm or "？？？" in norm:
+            total -= 1.2
+            hits.append(RuleHit(term="标点:？！/???", base_weight=-1.2, contribution=-1.2, tags=("标点规则",)))
+
+        if norm.count("...") >= 2 or norm.count("。。。") >= 2:
+            total -= 0.8
+            hits.append(RuleHit(term="标点:连续省略号", base_weight=-0.8, contribution=-0.8, tags=("标点规则",)))
+
+        label = 1 if total >= 0.0 else 0
+        sentiment = "正面" if label == 1 else "负面"
+        # Monotonic confidence proxy in [0.5, 1.0) via logistic squash of |score|
+        confidence = 1.0 / (1.0 + math.exp(-abs(total) / 4.0))
+        return Prediction(
+            label=label,
+            sentiment=sentiment,
+            score=total,
+            confidence=confidence,
+            hits=tuple(hits),
+            clauses_count=len(clauses),
+        )
+
+
+_DEFAULT_CLASSIFIER: SentimentClassifier | None = None
+
+
+def classify(text: str) -> Prediction:
+    """Classify a Chinese review using the default Heuristic Learning classifier."""
+    global _DEFAULT_CLASSIFIER
+    if _DEFAULT_CLASSIFIER is None:
+        _DEFAULT_CLASSIFIER = SentimentClassifier()
+    return _DEFAULT_CLASSIFIER.predict(text)
