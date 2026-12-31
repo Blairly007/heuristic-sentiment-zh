@@ -84,3 +84,12 @@ def test_cli_json_output() -> None:
     assert payload["label"] == 1
     assert payload["sentiment"] == "正面"
     assert isinstance(payload["hits"], list) and len(payload["hits"]) > 0
+
+
+def test_rules_only_terms_sorted_once():
+    from heuristic_sentiment_zh.classifier import SentimentClassifier
+
+    clf = SentimentClassifier(mode="rules_only")
+    lengths = [len(term) for term, _ in clf._terms_by_length]
+    assert lengths == sorted(lengths, reverse=True)
+    assert dict(clf._terms_by_length) == clf._weights

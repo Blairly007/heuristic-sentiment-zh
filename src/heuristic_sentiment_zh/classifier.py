@@ -165,6 +165,10 @@ class SentimentClassifier:
             self._weights = hand_weights()
         else:
             self._weights = get_ngram_weights()
+        # rules_only scans longest terms first; sort once instead of on every call.
+        self._terms_by_length = sorted(
+            self._weights.items(), key=lambda kv: len(kv[0]), reverse=True
+        )
 
 
     def _predict_rules_only(self, text: str) -> Prediction:
@@ -173,7 +177,7 @@ class SentimentClassifier:
         total = 0.0
         hits: list[RuleHit] = []
         clauses = [x.strip() for x in CLAUSE_SPLIT_RE.split(norm) if x.strip()]
-        terms = sorted(self._weights.items(), key=lambda kv: len(kv[0]), reverse=True)
+        terms = self._terms_by_length
         after_contrast = False
         for cl in clauses:
             mult = 1.0
