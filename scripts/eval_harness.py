@@ -108,12 +108,17 @@ def train_sklearn(kind: str):
     return vec, model, kind.endswith("prep")
 
 
-def predict_all(config: str, texts: list[str]) -> tuple[list[int], list[float] | None]:
+def predict_all(
+    config: str,
+    texts: list[str],
+    bias: float | None = None,
+    target_prior: float | None = None,
+) -> tuple[list[int], list[float] | None]:
     """Return predicted labels and, when available, P(positive) from the model itself."""
     if config in ("full", "rules_only"):
         from heuristic_sentiment_zh.classifier import SentimentClassifier
 
-        clf = SentimentClassifier(mode=config)
+        clf = SentimentClassifier(mode=config, bias=bias, target_prior=target_prior)
         preds = [clf.predict_binary(t) for t in texts]
         decided = [clf.predict(t) for t in texts]
         answered = [(d, y) for d, y in zip(decided, CURRENT_LABELS, strict=True) if not d.abstained]
@@ -173,6 +178,55 @@ def metrics(labels: list[int], preds: list[int]) -> dict[str, object]:
     }
 
 
+def _quantile(sorted_vals: list[float], q: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    idx = min(len(sorted_vals) - 1, max(0, int(round(q * (len(sorted_vals) - 1)))))
+    return sorted_vals[idx]
+
+
+def score_diagnostics(scored: list[tuple[float, int]]) -> dict[str, object]:
+    """Score distribution by gold label, predicted-positive rate, and oracle threshold sweep."""
+    out: dict[str, object] = {}
+    for name, subset in (
+        ("all", [s for s, _ in scored]),
+        ("gold_positive", [s for s, y in scored if y == 1]),
+        ("gold_negative", [s for s, y in scored if y == 0]),
+    ):
+        vals = sorted(subset)
+        out[name] = {
+            "n": len(vals),
+            "mean": round(sum(vals) / len(vals), 3) if vals else None,
+            "p10": round(_quantile(vals, 0.10), 3),
+            "p25": round(_quantile(vals, 0.25), 3),
+            "p50": round(_quantile(vals, 0.50), 3),
+            "p75": round(_quantile(vals, 0.75), 3),
+            "p90": round(_quantile(vals, 0.90), 3),
+        }
+    n = len(scored)
+    out["predicted_positive_rate"] = round(sum(1 for s, _ in scored if s >= 0) / n, 4)
+    sweep = []
+    t = -20.0
+    while t <= 20.0 + 1e-9:
+        preds = [1 if s >= t else 0 for s, _ in scored]
+        m = metrics([y for _, y in scored], preds)
+        sweep.append(
+            {
+                "threshold": round(t, 2),
+                "accuracy": m["accuracy"],
+                "macro_f1": m["macro_f1"],
+                "fn": m["fn"],
+                "fp": m["fp"],
+                "predicted_positive_rate": round(sum(preds) / n, 4),
+            }
+        )
+        t += 1.0
+    out["oracle_threshold_sweep"] = sweep
+    best = max(sweep, key=lambda r: r["macro_f1"])
+    out["oracle_best_by_macro_f1"] = best
+    return out
+
+
 def append_log(entry: dict[str, object]) -> None:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     with LOG_PATH.open("a", encoding="utf-8") as f:
@@ -184,6 +238,18 @@ def main() -> int:
     parser.add_argument("--dataset", required=True, choices=sorted(DATASETS))
     parser.add_argument("--config", required=True, choices=CONFIGS)
     parser.add_argument("--note", default="", help="free-text note recorded in the log")
+    parser.add_argument("--bias", type=float, default=None, help="override initial bias (full/rules_only)")
+    parser.add_argument(
+        "--target-prior",
+        type=float,
+        default=None,
+        help="apply analytic prior correction for this target positive rate (full/rules_only)",
+    )
+    parser.add_argument(
+        "--score-diagnostics",
+        action="store_true",
+        help="also record score distribution and an oracle threshold sweep (uses labels; diagnostic only)",
+    )
     parser.add_argument("--json-out", type=Path, default=None)
     args = parser.parse_args()
 
@@ -197,7 +263,11 @@ def main() -> int:
     CURRENT_LABELS.extend(labels)
     ABSTAIN_STATS.clear()
     t0 = time.perf_counter()
-    preds, probs = predict_all(args.config, texts)
+    if (args.bias is not None or args.target_prior is not None or args.score_diagnostics) and (
+        args.config not in ("full", "rules_only")
+    ):
+        parser.error("--bias/--target-prior/--score-diagnostics only apply to full or rules_only")
+    preds, probs = predict_all(args.config, texts, bias=args.bias, target_prior=args.target_prior)
     elapsed = time.perf_counter() - t0
     result = metrics(labels, preds)
     result["elapsed_sec"] = round(elapsed, 3)
@@ -209,6 +279,14 @@ def main() -> int:
 
         result["ece_15bin"] = round(expected_calibration_error(probs, labels), 4)
 
+    if args.score_diagnostics:
+        from heuristic_sentiment_zh.classifier import SentimentClassifier
+
+        clf = SentimentClassifier(mode=args.config, bias=args.bias, target_prior=args.target_prior)
+        scored = [(clf.predict_binary(t).score, y) for t, y in zip(texts, labels, strict=True)]
+        result["score_diagnostics"] = score_diagnostics(scored)
+        result["effective_bias"] = round(clf.effective_bias, 4)
+
     entry = {
         "timestamp_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": commit,
@@ -217,6 +295,8 @@ def main() -> int:
         "held_out": args.dataset in HELD_OUT,
         "dataset_sha256": sha256_file(path),
         "config": args.config,
+        "bias": args.bias,
+        "target_prior": args.target_prior,
         "note": args.note,
         "result": result,
     }

@@ -78,12 +78,26 @@ CONCESSIVE_MULT = 0.75
 SUMMARY_MULT = 1.45
 NEG_FLIP_SCALE = 0.85
 DECISION_BIAS = -1.50
+# Positive rate of ChnSentiCorp train (4799 / 9600), the corpus the n-gram table was counted on.
+SOURCE_POSITIVE_RATE = 4799 / 9600
 
 # Abstention: chosen on dev only (see experiments/abstain_dev_selection.json).
 # full: largest threshold on the grid {0, .5, 1, 1.5, 2, 3, 4} with dev coverage >= 95%.
 # rules_only: no positive threshold keeps coverage >= 95%, so abstain only without evidence.
 ABSTAIN_THRESHOLD = {"full": 1.0, "rules_only": 0.0}
 ABSTAIN_TEXT = "无法判断"
+
+
+def logit(p: float) -> float:
+    return math.log(p / (1.0 - p))
+
+
+def prior_correction(target_prior: float, source_prior: float = SOURCE_POSITIVE_RATE) -> float:
+    """Analytic label-shift correction: logit(target_prior) - logit(source_prior)."""
+    for name, value in (("target_prior", target_prior), ("source_prior", source_prior)):
+        if not (0.0 < value < 1.0) or not math.isfinite(value):
+            raise ValueError(f"{name} must be strictly between 0 and 1, got {value!r}")
+    return logit(target_prior) - logit(source_prior)
 
 
 @dataclass(frozen=True)
@@ -155,10 +169,34 @@ def preprocess(text: str) -> str:
 class SentimentClassifier:
     """Heuristic Learning Chinese review sentiment classifier."""
 
-    def __init__(self, weights: dict[str, float] | None = None, mode: str = "full") -> None:
+    def __init__(
+        self,
+        weights: dict[str, float] | None = None,
+        mode: str = "full",
+        bias: float | None = None,
+        target_prior: float | None = None,
+    ) -> None:
+        """Create a classifier.
+
+        bias: initial score before any rule fires. Default: -1.50 in full mode (tuned on
+            ChnSentiCorp dev) and 0.0 in rules_only mode.
+        target_prior: optional positive rate of the domain the texts come from, in (0, 1).
+            Adds the analytic prior correction
+                delta = logit(target_prior) - logit(SOURCE_POSITIVE_RATE)
+            to the score. Default None = no correction (zero-shot).
+        The effective starting score is bias + delta.
+        """
         if mode not in ("full", "rules_only"):
             raise ValueError(f"unknown mode: {mode!r} (expected 'full' or 'rules_only')")
         self.mode = mode
+        if bias is None:
+            bias = DECISION_BIAS if mode == "full" else 0.0
+        if not math.isfinite(bias):
+            raise ValueError(f"bias must be a finite number, got {bias!r}")
+        self.bias = float(bias)
+        self.target_prior = target_prior
+        self.prior_shift = 0.0 if target_prior is None else prior_correction(target_prior)
+        self.effective_bias = self.bias + self.prior_shift
         if weights is not None:
             self._weights = weights
         elif mode == "rules_only":
@@ -174,7 +212,7 @@ class SentimentClassifier:
     def _predict_rules_only(self, text: str) -> Prediction:
         """Round-3 hand-lexicon system: no count-mined table is consulted."""
         norm = preprocess(text)
-        total = 0.0
+        total = self.effective_bias
         hits: list[RuleHit] = []
         clauses = [x.strip() for x in CLAUSE_SPLIT_RE.split(norm) if x.strip()]
         terms = self._terms_by_length
@@ -280,7 +318,7 @@ class SentimentClassifier:
             return self._predict_rules_only(text)
         norm = preprocess(text)
         clauses = [c.strip() for c in CLAUSE_SPLIT_RE.split(norm) if c.strip()]
-        total = DECISION_BIAS
+        total = self.effective_bias
         seen_grams: set[str] = set()
         hits: list[RuleHit] = []
         after_contrast = False
@@ -378,12 +416,22 @@ class SentimentClassifier:
 _DEFAULT_CLASSIFIERS: dict[str, SentimentClassifier] = {}
 
 
-def classify(text: str, mode: str = "full", abstain: bool = True) -> Prediction:
+def classify(
+    text: str,
+    mode: str = "full",
+    abstain: bool = True,
+    bias: float | None = None,
+    target_prior: float | None = None,
+) -> Prediction:
     """Classify a Chinese review.
 
     mode="full": hand-written heuristic structure + count-mined n-gram log-odds table.
     mode="rules_only": hand-written heuristic structure + hand lexicon only.
     """
-    if mode not in _DEFAULT_CLASSIFIERS:
-        _DEFAULT_CLASSIFIERS[mode] = SentimentClassifier(mode=mode)
-    return _DEFAULT_CLASSIFIERS[mode].predict(text, abstain=abstain)
+    if bias is None and target_prior is None:
+        if mode not in _DEFAULT_CLASSIFIERS:
+            _DEFAULT_CLASSIFIERS[mode] = SentimentClassifier(mode=mode)
+        clf = _DEFAULT_CLASSIFIERS[mode]
+    else:
+        clf = SentimentClassifier(mode=mode, bias=bias, target_prior=target_prior)
+    return clf.predict(text, abstain=abstain)

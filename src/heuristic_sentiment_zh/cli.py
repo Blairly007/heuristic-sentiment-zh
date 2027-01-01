@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -11,9 +12,16 @@ from heuristic_sentiment_zh.classifier import classify
 
 
 def format_prediction(
-    text: str, top_k: int = 8, mode: str = "full", force_binary: bool = False
+    text: str,
+    top_k: int = 8,
+    mode: str = "full",
+    force_binary: bool = False,
+    bias: float | None = None,
+    target_prior: float | None = None,
 ) -> str:
-    pred = classify(text, mode=mode, abstain=not force_binary)
+    pred = classify(
+        text, mode=mode, abstain=not force_binary, bias=bias, target_prior=target_prior
+    )
     label_txt = "无法判断" if pred.abstained else f"label={pred.label}"
     lines = [
         f"判断: {pred.sentiment} ({label_txt}, score={pred.score:+.2f})"
@@ -49,6 +57,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="关闭弃权：即使没有证据或分数接近 0，也强制输出正面/负面",
     )
+    parser.add_argument(
+        "--bias",
+        type=float,
+        default=None,
+        help="初始分（full 默认 -1.50，rules-only 默认 0.0）；换领域时可调整",
+    )
+    parser.add_argument(
+        "--target-prior",
+        type=float,
+        default=None,
+        help="目标领域正类比例 (0,1)：加上 logit(p) - logit(4799/9600) 的先验修正；使用了目标领域信息",
+    )
     parser.add_argument("--top-k", type=int, default=8, help="展示贡献度最高的前 K 条规则（默认 8）")
     args = parser.parse_args(argv)
 
@@ -64,9 +84,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     mode = "rules_only" if args.rules_only else "full"
+    if args.target_prior is not None and not 0.0 < args.target_prior < 1.0:
+        parser.error("--target-prior 必须严格介于 0 和 1 之间")
+    if args.bias is not None and not math.isfinite(args.bias):
+        parser.error("--bias 必须是有限数值")
     if args.json:
         results = [
-            classify(t, mode=mode, abstain=not args.force_binary).to_dict(top_k=args.top_k)
+            classify(
+                t,
+                mode=mode,
+                abstain=not args.force_binary,
+                bias=args.bias,
+                target_prior=args.target_prior,
+            ).to_dict(top_k=args.top_k)
             for t in texts
         ]
         out = results[0] if len(results) == 1 and args.file is None else results
@@ -75,7 +105,16 @@ def main(argv: list[str] | None = None) -> int:
         for idx, t in enumerate(texts):
             if len(texts) > 1:
                 print(f"[{idx + 1}] {t[:60]}")
-            print(format_prediction(t, top_k=args.top_k, mode=mode, force_binary=args.force_binary))
+            print(
+                format_prediction(
+                    t,
+                    top_k=args.top_k,
+                    mode=mode,
+                    force_binary=args.force_binary,
+                    bias=args.bias,
+                    target_prior=args.target_prior,
+                )
+            )
             if idx + 1 < len(texts):
                 print()
     return 0
