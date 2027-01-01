@@ -134,6 +134,14 @@
         <button class="preset-btn" data-text="雖然房間不算大，但位置方便，服務態度很好，值得推薦。">繁体评论</button>
         <button class="preset-btn" data-text="这家店真是“太棒了”，等了两个小时才上菜，以后再也不来了！">反讽/混合</button>
       </div>
+      <div class="presets" style="align-items:center;">
+        <label for="bias-input">初始偏置 bias</label>
+        <input id="bias-input" type="number" step="0.1" value="-1.5" style="width:80px;" />
+        <label for="prior-input">目标领域正类比例（可选，留空=不修正）</label>
+        <input id="prior-input" type="number" step="0.01" min="0" max="1" placeholder="例如 0.7755" style="width:110px;" />
+        <span id="bias-note" style="color:#64748b;font-size:0.85rem;"></span>
+      </div>
+      <p style="color:#64748b;font-size:0.85rem;margin:8px 0 0;">默认 bias = -1.50，是在 ChnSentiCorp dev 上调出的。填写目标领域正类比例会加上 logit(p) − logit(4799/9600) 的先验修正，这使用了目标领域的一个统计量，不属于零样本迁移。</p>
     </div>
 
     <div class="card" id="result-card">
@@ -170,7 +178,17 @@
     function render() {
       const text = inputEl.value;
       const t0 = performance.now();
-      const pred = classifyText(text);
+      const biasVal = parseFloat(document.getElementById("bias-input").value);
+      const priorRaw = document.getElementById("prior-input").value;
+      const priorVal = priorRaw === "" ? null : parseFloat(priorRaw);
+      let pred;
+      try {
+        pred = classifyText(text, undefined, true, { bias: isNaN(biasVal) ? -1.5 : biasVal, targetPrior: priorVal });
+        document.getElementById("bias-note").textContent = "";
+      } catch (err) {
+        document.getElementById("bias-note").textContent = err.message;
+        pred = classifyText(text);
+      }
       const dt = (performance.now() - t0).toFixed(2);
 
       verdictEl.textContent = pred.sentiment;
@@ -201,6 +219,8 @@
     }
 
     inputEl.addEventListener("input", render);
+    document.getElementById("bias-input").addEventListener("input", render);
+    document.getElementById("prior-input").addEventListener("input", render);
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         inputEl.value = btn.getAttribute("data-text");

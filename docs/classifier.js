@@ -53,6 +53,26 @@ const CONCESSIVE_MULT = 0.75;
 const SUMMARY_MULT = 1.45;
 const NEG_FLIP_SCALE = 0.85;
 const DECISION_BIAS = -1.50;
+const SOURCE_POSITIVE_RATE = 4799 / 9600;
+
+function priorCorrection(targetPrior) {
+  if (targetPrior === null || targetPrior === undefined) return 0.0;
+  if (!(targetPrior > 0 && targetPrior < 1) || !isFinite(targetPrior)) {
+    throw new RangeError("target_prior must be strictly between 0 and 1, got " + targetPrior);
+  }
+  const logit = (p) => Math.log(p / (1 - p));
+  return logit(targetPrior) - logit(SOURCE_POSITIVE_RATE);
+}
+
+function effectiveBias(options) {
+  const o = options || {};
+  let bias = DECISION_BIAS;
+  if (o.bias !== null && o.bias !== undefined) {
+    if (!isFinite(o.bias)) throw new RangeError("bias must be finite");
+    bias = o.bias;
+  }
+  return bias + priorCorrection(o.targetPrior);
+}
 
 let _cachedWeights = null;
 
@@ -93,8 +113,8 @@ function countNonOverlapping(str, sub) {
 
 const ABSTAIN_THRESHOLD_FULL = 1.0;
 
-function classifyText(text, rawRules, abstain = true) {
-  const r = classifyBinary(text, rawRules);
+function classifyText(text, rawRules, abstain = true, options = null) {
+  const r = classifyBinary(text, rawRules, options);
   if (!abstain) return r;
   let reason = null;
   if (r.hits.length === 0) reason = "no_evidence";
@@ -103,12 +123,12 @@ function classifyText(text, rawRules, abstain = true) {
   return { ...r, label: -1, sentiment: "无法判断", abstained: true, abstain_reason: reason };
 }
 
-function classifyBinary(text, rawRules) {
+function classifyBinary(text, rawRules, options = null) {
   const weights = getWeights(rawRules);
   const norm = preprocess(text);
   const clauses = norm.split(CLAUSE_SPLIT_RE).map((c) => c.trim()).filter(Boolean);
 
-  let total = DECISION_BIAS;
+  let total = effectiveBias(options);
   const seenGrams = new Set();
   const hits = [];
   let afterContrast = false;
@@ -210,5 +230,5 @@ function classifyBinary(text, rawRules) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { classifyText, classifyBinary, preprocess };
+  module.exports = { classifyText, classifyBinary, preprocess, priorCorrection };
 }
