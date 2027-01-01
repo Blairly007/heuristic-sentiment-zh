@@ -85,6 +85,36 @@
 - **豆瓣影评**：full 掉到 65.54%，低于 NB（76.88%）和 rules-only（78.70%）。但类别不平衡（正面 77.55%）：rules-only 大量预测正面（TP 1,183,209 / TN 115,721），full 大量预测负面（FN 465,878）。按 macro-F1 看，full 0.6130 与 rules-only 0.6338 接近，NB 最高（0.6612）。
 - 结论：跨领域表现取决于领域和类别分布，full 并没有稳定优于经典基线。
 
+### Issue #2：豆瓣上 full 模式大批预测为负（偏置 / 先验修正）
+
+**诊断（全部为实际运行，记录在 `experiments/test_access_log.jsonl`）：**
+
+- 豆瓣 full 默认设置下，预测为正面的比例只有 55.55%，而真实正类比例是 77.55%。FN = 465,878。
+- 分数分布被压缩：豆瓣 full 的正类样本 score 中位数只有 1.42，负类中位数 -1.50；相比之下 ChnSentiCorp test 上分别是 20.07 和 -10.32。豆瓣短评很短，命中的 n-gram 少，初始偏置 -1.50 在总分里占的比重就大。全部样本的 score 第 25 百分位正好是 -1.50，说明大量样本几乎没有命中。
+- 把初始偏置从 -1.50 改为 0.0（相当于判定阈值从 0 移到 -1.50）：豆瓣 macro-F1 从 0.6130 升到 0.6751。
+- 解析先验修正 `delta = logit(p_target) - logit(p_source)`，其中 `p_source = 4799/9600`，豆瓣 `p_target = 1279891/1650495 = 0.7755`，delta = +1.240：macro-F1 为 0.6648。
+- 在豆瓣标签上做的“事后最优”阈值扫描（只用于诊断，使用了豆瓣标签）：按 macro-F1 最优的阈值是 -2.0，即 bias = +0.5，macro-F1 0.6721；bias = +1.5 时 macro-F1 0.6377。
+- 所以“偏置方向反了”只解释了一部分。-1.50 这个偏置是在 ChnSentiCorp dev 上调出来的，去掉它确实能大幅减少豆瓣上的 FN；但豆瓣上的分数本身区分度也更弱，而且 rules-only 在豆瓣上预测正面的比例是 87.13%，它的高准确率部分来自“倾向预测正面”恰好符合豆瓣的类别比例。
+
+**实现：** `SentimentClassifier(bias=..., target_prior=...)`，CLI 为 `--bias` 和 `--target-prior`，网页 Demo 也有对应输入框。起始分 = bias + delta。full 模式默认 bias = -1.50，rules-only 默认 bias = 0.0，默认不做先验修正，因此默认行为与之前完全相同。弃权判断使用加上偏置之后的 |score|，所以改偏置也会改变哪些样本被判为“无法判断”；没有任何规则命中的文本仍然弃权。
+
+**前后对照（full 模式，强制二分类）：**
+
+| 设置 | 目标域信息 | ChnSentiCorp test 准确率 | ChnSentiCorp test macro-F1 | ChnSentiCorp test FN | 外卖准确率 | 外卖 macro-F1 | 外卖 FN | 豆瓣准确率 | 豆瓣 macro-F1 | 豆瓣 FN |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 默认 bias = -1.50（修复前 = 修复后默认） | 零样本，不用目标域信息 | 88.33% | 0.8832 | 61 | 82.15% | 0.7873 | 1480 | 65.54% | 0.6130 | 465,878 |
+| bias = 0.0 | 参数本身不用目标域信息；但“推荐在豆瓣上用 0”是看过豆瓣结果后决定的 | 86.42% | 0.8637 | 53 | 80.33% | 0.7898 | 705 | 77.51% | 0.6751 | 182,518 |
+| 先验修正，使用各数据集自身的正类比例 | 用了目标域的 1 个标量（正类比例），不是零样本 | 88.25% | 0.8824 | 61 | 80.80% | 0.7598 | 1843 | 74.38% | 0.6648 | 265,463 |
+| rules-only（参照） | 零样本 | 74.00% | 0.7324 | 63 | 58.35% | 0.5825 | 209 | 78.70% | 0.6338 | 96,682 |
+
+先验修正使用的正类比例：豆瓣 1279891/1650495，外卖 4000/11987，ChnSentiCorp test 608/1200。
+
+**取舍：**
+- 默认值保持 -1.50，ChnSentiCorp test 仍为 88.33%，没有回退。
+- bias = 0.0 在豆瓣上效果最好（macro-F1 0.6751，FN 从 465,878 降到 182,518），但它让 ChnSentiCorp test 降到 86.42%，外卖准确率从 82.15% 降到 80.33%。它不是一个对所有领域都更好的默认值，只适合作为换领域时的可选项。
+- 先验修正用到了目标域的正类比例，因此修正后的豆瓣结果不能再称为零样本跨领域结果。它在豆瓣上的 macro-F1（0.6648）低于直接设 bias = 0.0，在外卖上 macro-F1 也下降（0.7873 → 0.7598）。
+- 调整后，豆瓣 full 的 macro-F1（bias = 0.0 时 0.6751，先验修正时 0.6648）高于 rules-only 的 0.6338；但按准确率看，rules-only 的 78.70% 仍略高于 bias = 0.0 的 77.51%。
+
 ## 弃权（无法判断）
 
 当没有任何规则命中，或 full 模式下 |score| < 1.0 时，输出“无法判断”（label = -1）。阈值只在 dev 上选：在 {0, 0.5, 1, 1.5, 2, 3, 4} 中取满足 dev 覆盖率 ≥ 95% 的最大值，full 为 1.0；rules-only 没有任何正阈值能保持 95% 覆盖率，所以只在无证据时弃权。选择过程见 `experiments/abstain_dev_selection.json`。空字符串、纯空白、无命中的文本都会弃权。`--force-binary` 可关闭弃权。
@@ -176,6 +206,9 @@ python -m heuristic_sentiment_zh "这家酒店很干净，前台服务也热情�
 python -m heuristic_sentiment_zh --rules-only "这家酒店很干净"
 python -m heuristic_sentiment_zh --json ""
 python -m heuristic_sentiment_zh --force-binary ""
+python -m heuristic_sentiment_zh --bias 0 "这家酒店很干净"
+python -m heuristic_sentiment_zh --target-prior 0.7755 "这家酒店很干净"
+python scripts/eval_harness.py --dataset douban-dmsc --config full --bias 0.0
 ```
 
 输出示例：
